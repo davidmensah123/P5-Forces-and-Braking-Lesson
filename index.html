@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forces & Braking: Interactive Physics Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .gradient-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .input-check {
+            transition: all 0.2s ease;
+        }
+
+        .input-correct {
+            border-color: #10b981;
+            background-color: #f0fdf4;
+        }
+
+        .input-incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+
+        /* Simulation Visuals */
+        #ruler-container {
+            height: 420px;
+            width: 80px;
+            position: relative;
+            background: #cbd5e1;
+            border: 4px solid #94a3b8;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        #ruler {
+            width: 30px;
+            height: 1200px; 
+            background: #fde047;
+            position: absolute;
+            left: 21px;
+            top: -1050px; /* Start above catch line */
+            border-left: 2px solid #a16207;
+            border-right: 2px solid #a16207;
+            z-index: 10;
+        }
+
+        .mark {
+            position: absolute;
+            width: 8px;
+            height: 1px;
+            background: #a16207;
+            right: 0;
+        }
+
+        .mark-label {
+            position: absolute;
+            font-size: 9px;
+            right: 12px;
+            color: #a16207;
+            font-weight: bold;
+            transform: translateY(-50%);
+        }
+
+        #hand-visual {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            height: 60px;
+            border-top: 3px solid #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #b91c1c;
+            font-weight: bold;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header Section -->
+    <header class="gradient-header text-white py-16 px-6 text-center mb-10">
+        <h1 class="text-5xl font-extrabold mb-4 tracking-tight">Forces and Braking</h1>
+        <p class="text-xl text-slate-400 max-w-3xl mx-auto">An interactive lesson on Stopping Distances, Reaction Times, and Deceleration Physics.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 space-y-12">
+
+        <!-- 1. Core Theory Section -->
+        <section class="grid lg:grid-cols-3 gap-8">
+            <div class="card p-8 lg:col-span-2">
+                <h2 class="text-2xl font-bold mb-4 border-b pb-2">Stopping Distance Components</h2>
+                <div class="bg-slate-100 p-6 rounded-xl mb-6 text-center">
+                    <p class="text-2xl font-black text-slate-800">
+                        Stopping Distance = Thinking + Braking
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="border-l-4 border-amber-500 pl-4">
+                        <h3 class="font-bold text-amber-700">Thinking Distance</h3>
+                        <p class="text-sm text-slate-600">The distance travelled during the driver's reaction time.</p>
+                        <p class="mt-2 text-xs font-semibold uppercase text-slate-400">Factors:</p>
+                        <ul class="text-xs list-disc list-inside text-slate-500">
+                            <li>Tiredness</li>
+                            <li>Drugs or Alcohol</li>
+                            <li>Distractions (Phones)</li>
+                        </ul>
+                    </div>
+                    <div class="border-l-4 border-red-500 pl-4">
+                        <h3 class="font-bold text-red-700">Braking Distance</h3>
+                        <p class="text-sm text-slate-600">The distance travelled once the brakes are applied.</p>
+                        <p class="mt-2 text-xs font-semibold uppercase text-slate-400">Factors:</p>
+                        <ul class="text-xs list-disc list-inside text-slate-500">
+                            <li>Road conditions (Ice/Wet)</li>
+                            <li>Worn Tyres or Brakes</li>
+                            <li>Vehicle Speed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card p-8 bg-blue-600 text-white flex flex-col justify-center">
+                <h2 class="text-xl font-bold mb-4">Energy Transfer</h2>
+                <p class="text-sm opacity-90 leading-relaxed">
+                    When the brakes are pressed, work is done by the friction force between the brakes and the wheel.
+                    <br><br>
+                    This transfer converts <strong>Kinetic Energy</strong> into <strong>Heat Energy</strong>, causing the temperature of the brakes to increase.
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. Investigation Section: Reaction Time -->
+        <section class="card p-8">
+            <h2 class="text-3xl font-bold mb-6 text-slate-800">Investigation: Measuring Reaction Time</h2>
+            
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Method and Formula -->
+                <div class="space-y-6">
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-blue-800 mb-3">Experimental Method</h3>
+                        <ol class="text-sm text-slate-600 space-y-3 list-decimal list-inside">
+                            <li>Person A holds a ruler vertically with the 0cm mark between Person B's thumb and first finger.</li>
+                            <li>Person A drops the ruler without warning.</li>
+                            <li>Person B catches the ruler as quickly as possible.</li>
+                            <li>Record the distance the ruler fell by looking at the mark above Person B's thumb.</li>
+                            <li>Repeat 5 times to calculate an average.</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                        <h3 class="font-bold text-blue-900 mb-2">The Calculation Formula</h3>
+                        <p class="text-sm text-blue-800 mb-4">We use the acceleration due to gravity (g = 9.8 m/s²) to convert distance into time:</p>
+                        <div class="text-center py-4 bg-white rounded shadow-inner font-mono text-xl font-bold text-blue-600">
+                            t = √( 2 × distance / 9.8 )
+                        </div>
+                        <p class="text-xs text-blue-500 mt-2 text-center">Note: Distance must be in meters (m)</p>
+                    </div>
+                </div>
+
+                <!-- Simulation and Live Table -->
+                <div class="space-y-6">
+                    <div class="flex flex-col md:flex-row gap-8 items-center bg-slate-50 p-6 rounded-2xl">
+                        <div id="ruler-container">
+                            <div id="ruler"></div>
+                            <div id="hand-visual">CATCH ZONE</div>
+                        </div>
+
+                        <div class="flex-1 w-full space-y-4">
+                            <button id="start-btn" onclick="triggerDrop()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-black transition shadow-lg">1. Start Drop</button>
+                            <button id="catch-btn" onclick="captureCatch()" disabled class="w-full bg-slate-400 text-white py-4 rounded-xl font-bold transition shadow-lg">2. CATCH!</button>
+                            
+                            <div class="pt-4">
+                                <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Results Table (5 Trials)</h4>
+                                <table class="w-full text-xs text-left bg-white rounded-lg overflow-hidden border">
+                                    <thead class="bg-slate-100">
+                                        <tr>
+                                            <th class="p-2 border-b">Trial</th>
+                                            <th class="p-2 border-b">Distance (mm)</th>
+                                            <th class="p-2 border-b">Time (s)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="live-table-body">
+                                        <tr id="empty-row"><td colspan="3" class="p-4 text-center text-slate-400 italic">No data yet. Perform trials to calculate average.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="calc-panel" class="hidden bg-green-100 p-4 rounded-lg border border-green-200">
+                                <p class="text-xs font-bold text-green-700 uppercase">Analysis Results</p>
+                                <div class="flex justify-between items-end mt-1">
+                                    <div>
+                                        <p class="text-xs text-green-600">Avg Dist: <span id="avg-d-val" class="font-bold">0</span> m</p>
+                                        <p class="text-lg font-black text-green-800">Final t: <span id="avg-t-val">0.00</span>s</p>
+                                    </div>
+                                    <button onclick="clearExperiment()" class="text-xs text-red-600 font-bold hover:underline">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Speed and Braking Distance Derivation Section -->
+        <section class="card p-8">
+            <h2 class="text-3xl font-bold mb-6 text-slate-800">Speed and Braking Distance</h2>
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="space-y-4">
+                    <p class="text-slate-600">
+                        When the brakes are applied, work is done by the <strong>frictional force</strong> between the brakes and the wheels. This:
+                    </p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-2">
+                        <li>Reduces the <strong>kinetic energy</strong> of the vehicle (as speed decreases).</li>
+                        <li>Increases the <strong>temperature</strong> of the brakes.</li>
+                    </ul>
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-6">
+                        <p class="text-blue-900 font-bold">The Relationship:</p>
+                        <p class="text-blue-800 text-sm italic">
+                            Braking distance is directly proportional to the square of the speed.
+                            If the speed of a vehicle <strong>doubles</strong>, the braking distance <strong>quadruples</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-slate-200 p-8 rounded-2xl font-mono text-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10">
+                        <svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="2" fill="none"/></svg>
+                    </div>
+                    <h3 class="text-blue-400 font-bold mb-4 uppercase tracking-widest">Mathematical Derivation</h3>
+                    <div class="space-y-3">
+                        <p class="text-slate-400 italic">// Kinetic loss = Work done on brakes</p>
+                        <p class="text-xl">½ m v² = F × d</p>
+                        <p class="text-slate-400 italic">// But F = m × a (Newton's 2nd Law)</p>
+                        <p class="text-xl">½ m v² = m × a × d</p>
+                        <p class="text-slate-400 italic">// Mass (m) cancels out on both sides</p>
+                        <p class="text-xl">v² = 2 × a × d</p>
+                        <p class="text-slate-400 italic">// Deceleration (a) is constant</p>
+                        <p class="text-2xl font-bold text-white border-t border-slate-700 pt-4 mt-4">v² ∝ d</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6 Progress Check: Description Tasks -->
+        <section class="card p-8 bg-slate-50 border-y-4 border-slate-200">
+            <h2 class="text-3xl font-bold mb-6 text-slate-800">Progress Check: Description Tasks</h2>
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-700 mb-2">1. Describe how tiredness affects thinking distance.</p>
+                    <textarea oninput="checkKeywords(this, ['increase', 'reaction', 'time'])" class="w-full p-3 border rounded-lg h-24 text-sm" placeholder="Type your description here..."></textarea>
+                    <p class="keyword-feedback text-xs mt-2 text-slate-400 italic">Include keywords: Increase, Reaction, Time</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-700 mb-2">2. Describe how icy roads affect braking distance.</p>
+                    <textarea oninput="checkKeywords(this, ['increase', 'friction', 'less'])" class="w-full p-3 border rounded-lg h-24 text-sm" placeholder="Type your description here..."></textarea>
+                    <p class="keyword-feedback text-xs mt-2 text-slate-400 italic">Include keywords: Increase, Friction</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-700 mb-2">3. Describe how speed affects braking distance.</p>
+                    <textarea oninput="checkKeywords(this, ['increase', 'kinetic', 'energy'])" class="w-full p-3 border rounded-lg h-24 text-sm" placeholder="Type your description here..."></textarea>
+                    <p class="keyword-feedback text-xs mt-2 text-slate-400 italic">Include keywords: Increase, Kinetic Energy</p>
+                </div>
+
+                <div class="bg-blue-900 text-white p-6 rounded-xl">
+                    <p class="font-bold mb-3">4. Calculation Task:</p>
+                    <p class="text-sm opacity-80 mb-4">A car is traveling at 15 m/s. The driver sees a hazard and takes 0.5s to react. Calculate the thinking distance.</p>
+                    <div class="flex items-center gap-4">
+                        <input type="number" step="0.1" oninput="validateProgress(this, '7.5')" class="flex-1 p-3 border rounded-lg font-bold text-slate-900" placeholder="Enter answer...">
+                        <span class="font-bold">m</span>
+                    </div>
+                    <p class="feedback-text text-xs mt-2 h-4"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Worked Example Section -->
+        <section class="card p-8 border-l-8 border-amber-500">
+            <h2 class="text-3xl font-bold mb-6 text-slate-800">Worked Example: Stopping Distance</h2>
+            <div class="bg-amber-50 p-8 rounded-2xl border border-amber-100">
+                <div class="mb-8">
+                    <p class="text-lg font-semibold text-amber-900 mb-2">Question:</p>
+                    <p class="text-slate-700 italic">
+                        A car is travelling at 30 m/s. The driver sees an obstacle and applies the brakes. 
+                        The car decelerates at a constant rate of 5 m/s². Calculate the distance travelled while braking.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-amber-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span>
+                            Identify the variables
+                        </h3>
+                        <ul class="space-y-2 font-mono text-sm bg-white p-4 rounded-lg border border-amber-200">
+                            <li>Initial Velocity (u) = 30 m/s</li>
+                            <li>Final Velocity (v) = 0 m/s (stopped)</li>
+                            <li>Acceleration (a) = -5 m/s² (deceleration)</li>
+                            <li>Distance (s) = ?</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-amber-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">2</span>
+                            Apply the equation
+                        </h3>
+                        <div class="space-y-4 text-sm font-mono text-slate-700">
+                            <p class="font-bold text-blue-600">Equation: v² = u² + 2as</p>
+                            <p>0² = 30² + (2 × -5 × s)</p>
+                            <p>0 = 900 - 10s</p>
+                            <p>10s = 900</p>
+                            <div class="bg-amber-200 p-3 rounded text-lg font-black text-amber-900 inline-block">
+                                s = 90 meters
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Check Section -->
+        <section class="card p-8 border-t-8 border-blue-500">
+            <h2 class="text-3xl font-bold mb-6 text-slate-800">Progress Checks</h2>
+            <div class="space-y-8">
+                
+                <!-- Task 1: Factors affecting Thinking or Braking -->
+                <div class="bg-slate-50 p-6 rounded-xl">
+                    <h3 class="font-bold text-slate-800 mb-4">Task 1: Factors affecting Thinking or Braking?</h3>
+                    <p class="text-sm text-slate-500 mb-4 italic">Type 'T' for Thinking Distance or 'B' for Braking Distance.</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <span class="text-sm">Tiredness</span>
+                            <input type="text" maxlength="1" oninput="validateProgress(this, 'T')" class="w-12 p-2 text-center border rounded-md font-bold uppercase" placeholder="?">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <span class="text-sm">Icy road</span>
+                            <input type="text" maxlength="1" oninput="validateProgress(this, 'B')" class="w-12 p-2 text-center border rounded-md font-bold uppercase" placeholder="?">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <span class="text-sm">Conditions of tyres</span>
+                            <input type="text" maxlength="1" oninput="validateProgress(this, 'B')" class="w-12 p-2 text-center border rounded-md font-bold uppercase" placeholder="?">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <span class="text-sm">Conditions of brakes</span>
+                            <input type="text" maxlength="1" oninput="validateProgress(this, 'B')" class="w-12 p-2 text-center border rounded-md font-bold uppercase" placeholder="?">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <span class="text-sm">Distraction</span>
+                            <input type="text" maxlength="1" oninput="validateProgress(this, 'T')" class="w-12 p-2 text-center border rounded-md font-bold uppercase" placeholder="?">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                            <span class="text-sm">Intoxication</span>
+                            <input type="text" maxlength="1" oninput="validateProgress(this, 'T')" class="w-12 p-2 text-center border rounded-md font-bold uppercase" placeholder="?">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task 2: Calculations -->
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Stopping Distance Calculation -->
+                    <div class="bg-slate-50 p-6 rounded-xl">
+                        <h3 class="font-bold text-slate-800 mb-4">Task 2: Total Stopping Distance</h3>
+                        <p class="text-sm text-slate-600 mb-4">If Thinking distance = 14m and Braking distance = 38m, calculate the total Stopping distance:</p>
+                        <div class="flex items-center gap-4">
+                            <input type="number" oninput="validateProgress(this, '52')" class="flex-1 p-3 border rounded-lg font-bold" placeholder="Enter value in meters">
+                            <span class="text-slate-400 font-bold">m</span>
+                        </div>
+                        <p class="feedback-text text-xs mt-2 h-4"></p>
+                    </div>
+
+                    <!-- Average Catch Calculation -->
+                    <div class="bg-slate-50 p-6 rounded-xl">
+                        <h3 class="font-bold text-slate-800 mb-4">Task 3: Mean Catch Distance</h3>
+                        <p class="text-sm text-slate-600 mb-4">Find the average of: 110mm, 114mm, 200mm, 118mm, 112mm.</p>
+                        <div class="flex items-center gap-4">
+                            <input type="number" step="0.1" oninput="validateProgress(this, '130.8')" class="flex-1 p-3 border rounded-lg font-bold" placeholder="Enter mean value">
+                            <span class="text-slate-400 font-bold">mm</span>
+                        </div>
+                        <p class="feedback-text text-xs mt-2 h-4"></p>
+                    </div>
+                </div>
+
+                <!-- Task 4: Emergency Stop Calculation -->
+                <div class="bg-slate-50 p-6 rounded-xl">
+                    <h3 class="font-bold text-slate-800 mb-4">Task 4: Emergency Stop Challenge</h3>
+                    <p class="text-sm text-slate-600 mb-4">A car travels at 24 m/s and decelerates at 4 m/s². Use v² = u² + 2as to find the braking distance (s).</p>
+                    <div class="flex items-center gap-4">
+                        <input type="number" oninput="validateProgress(this, '72')" class="flex-1 p-3 border rounded-lg font-bold" placeholder="Calculate s...">
+                        <span class="text-slate-400 font-bold">m</span>
+                    </div>
+                    <p class="feedback-text text-xs mt-2 h-4"></p>
+                    <div class="mt-4 p-4 bg-white rounded-lg border border-dashed text-xs text-slate-500">
+                        <strong>Hint:</strong> 0 = 24² + 2(-4)s  →  0 = 576 - 8s
+                    </div>
+                </div>
+
+                <!-- NEW Progress Check Questions (Slide 6 Context) -->
+                <div class="bg-slate-50 p-6 rounded-xl border-2 border-blue-200">
+                    <h3 class="font-bold text-slate-800 mb-4">Task 5: Kinetic Energy & Work Calculation</h3>
+                    <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                        A car of mass 1200kg travelling at 20m/s decelerates at a constant rate to a stop when the driver sees a pedestrian crossing the road.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="bg-white p-4 rounded border">
+                            <p class="text-xs font-bold text-slate-500 mb-2 uppercase">a) Calculate the change in kinetic energy (J)</p>
+                            <input type="number" oninput="validateProgress(this, '240000')" class="w-full p-2 border rounded font-mono" placeholder="Energy in Joules">
+                            <p class="feedback-text text-[10px] mt-1 h-3"></p>
+                        </div>
+                        <div class="bg-white p-4 rounded border">
+                            <p class="text-xs font-bold text-slate-500 mb-2 uppercase">b) How much work was done on the brakes? (J)</p>
+                            <input type="number" oninput="validateProgress(this, '240000')" class="w-full p-2 border rounded font-mono" placeholder="Work in Joules">
+                            <p class="feedback-text text-[10px] mt-1 h-3"></p>
+                        </div>
+                        <div class="bg-white p-4 rounded border">
+                            <p class="text-xs font-bold text-slate-500 mb-2 uppercase">c) What assumption was made for (b)?</p>
+                            <input type="text" oninput="checkKeywords(this, ['heat', 'energy', 'transfer'])" class="w-full p-2 border rounded text-xs" placeholder="e.g. All kinetic energy transferred to heat">
+                            <p class="keyword-feedback text-[10px] mt-1 text-slate-400 italic">Keywords: Energy, Heat</p>
+                        </div>
+                        <div class="bg-white p-4 rounded border">
+                            <p class="text-xs font-bold text-slate-500 mb-2 uppercase">d) If braking force was 6000N, calculate distance (m)</p>
+                            <input type="number" oninput="validateProgress(this, '40')" class="w-full p-2 border rounded font-mono" placeholder="Distance in meters">
+                            <p class="feedback-text text-[10px] mt-1 h-3"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-xl border-2 border-red-200">
+                    <h3 class="font-bold text-slate-800 mb-4">Task 6: Collision Analysis Challenge</h3>
+                    <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                        A car travelling at 30m/s constantly decelerates at a rate of 10m/s² when it sees a truck stop suddenly at 40m away.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="bg-white p-4 rounded border">
+                            <p class="text-xs font-bold text-slate-500 mb-2 uppercase">a) Will the car collide with the truck? (YES/NO)</p>
+                            <input type="text" oninput="validateProgress(this, 'YES')" class="w-full p-2 border rounded font-bold uppercase" placeholder="Enter answer">
+                            <p class="feedback-text text-[10px] mt-1 h-3"></p>
+                            <p class="text-[10px] text-slate-400 mt-2 italic">Hint: Calculate braking distance using v² = u² + 2as. If > 40m, it collides.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded border">
+                            <p class="text-xs font-bold text-slate-500 mb-2 uppercase">b) If the car speed doubles, estimate the braking distance (m)</p>
+                            <input type="number" oninput="validateProgress(this, '180')" class="w-full p-2 border rounded font-mono" placeholder="Estimated distance">
+                            <p class="feedback-text text-[10px] mt-1 h-3"></p>
+                            <p class="text-[10px] text-slate-400 mt-2 italic">Recall: v² ∝ d. If v doubles, d quadruples.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-10 text-slate-400 text-xs border-t">
+        Stematrix.co.uk Physics Resources &copy; 2024
+    </footer>
+
+    <script>
+        // --- KEYWORD CHECKING LOGIC ---
+        function checkKeywords(el, keywords) {
+            const val = el.value.toLowerCase();
+            const feedback = el.nextElementSibling;
+            let found = keywords.filter(k => val.includes(k));
+            
+            if (found.length === keywords.length) {
+                el.style.borderColor = "#10b981";
+                el.style.backgroundColor = "#f0fdf4";
+                feedback.innerText = "Excellent! Correct scientific reasoning.";
+                feedback.className = "keyword-feedback text-xs mt-2 text-green-600 font-bold";
+            } else if (found.length > 0) {
+                el.style.borderColor = "#3b82f6";
+                el.style.backgroundColor = "#eff6ff";
+                feedback.innerText = `Good. Try to include terms like: ${keywords.filter(k => !found.includes(k)).join(', ')}`;
+                feedback.className = "keyword-feedback text-xs mt-2 text-blue-500 italic";
+            } else {
+                el.style.borderColor = "#e2e8f0";
+                el.style.backgroundColor = "white";
+                feedback.innerText = `Include keywords like: ${keywords.join(', ')}`;
+                feedback.className = "keyword-feedback text-xs mt-2 text-slate-400 italic";
+            }
+        }
+
+        // --- PROGRESS CHECK VALIDATION ---
+        function validateProgress(el, correctValue) {
+            const userVal = el.value.toString().trim().toUpperCase();
+            const feedback = el.closest('div').parentElement.querySelector('.feedback-text');
+            
+            if (userVal === "") {
+                el.classList.remove('input-correct', 'input-incorrect');
+                if(feedback) feedback.innerText = "";
+                return;
+            }
+
+            if (userVal === correctValue) {
+                el.classList.remove('input-incorrect');
+                el.classList.add('input-correct');
+                if(feedback) {
+                    feedback.innerText = "Correct! Well done.";
+                    feedback.className = "feedback-text text-[10px] mt-1 h-3 text-green-600 font-bold";
+                }
+            } else {
+                el.classList.remove('input-correct');
+                el.classList.add('input-incorrect');
+                if(feedback) {
+                    feedback.innerText = "Incorrect. Try again.";
+                    feedback.className = "feedback-text text-[10px] mt-1 h-3 text-red-600 font-bold";
+                }
+            }
+        }
+
+        // --- SIMULATION LOGIC ---
+        let dropActive = false;
+        let isFalling = false;
+        let dropStartTime = 0;
+        let dropTimer = null;
+        let recordedTrials = [];
+        const gravity = 9.8;
+
+        // Visual Setup for Ruler
+        const rulerBody = document.getElementById('ruler');
+        for (let i = 0; i <= 80; i += 5) {
+            const mark = document.createElement('div');
+            mark.className = 'mark';
+            mark.style.top = `${1050 - (i * 4)}px`;
+            
+            const label = document.createElement('div');
+            label.className = 'mark-label';
+            label.innerText = i;
+            label.style.top = `${1050 - (i * 4)}px`;
+            
+            rulerBody.appendChild(mark);
+            rulerBody.appendChild(label);
+        }
+
+        function triggerDrop() {
+            if (dropActive || recordedTrials.length >= 5) return;
+            
+            dropActive = true;
+            rulerBody.style.transition = 'none';
+            rulerBody.style.top = '-1050px';
+            
+            document.getElementById('start-btn').disabled = true;
+            const randomWait = 1000 + Math.random() * 3000;
+
+            dropTimer = setTimeout(() => {
+                isFalling = true;
+                dropStartTime = performance.now();
+                rulerBody.style.transition = 'top 2s linear';
+                rulerBody.style.top = '420px'; // Fall past view
+                
+                document.getElementById('catch-btn').disabled = false;
+                document.getElementById('catch-btn').classList.replace('bg-slate-400', 'bg-red-600');
+            }, randomWait);
+        }
+
+        function captureCatch() {
+            if (!isFalling) return;
+
+            const catchInstant = performance.now();
+            const tSeconds = (catchInstant - dropStartTime) / 1000;
+            
+            // Equation check: d = 0.5 * g * t^2
+            const dMeters = 0.5 * gravity * Math.pow(tSeconds, 2);
+            const dMillimeters = dMeters * 1000;
+
+            // Stop visual animation
+            const computedStyle = window.getComputedStyle(rulerBody);
+            const currentTop = computedStyle.getPropertyValue('top');
+            rulerBody.style.transition = 'none';
+            rulerBody.style.top = currentTop;
+
+            recordedTrials.push({ mm: dMillimeters.toFixed(0), s: tSeconds.toFixed(3), m: dMeters });
+            updateExperimentUI();
+            resetTrialState();
+        }
+
+        function updateExperimentUI() {
+            const table = document.getElementById('live-table-body');
+            const empty = document.getElementById('empty-row');
+            if (empty) empty.remove();
+
+            const lastTrial = recordedTrials[recordedTrials.length - 1];
+            const row = `<tr>
+                <td class="p-2 border-b text-slate-400 font-bold">${recordedTrials.length}</td>
+                <td class="p-2 border-b font-mono">${lastTrial.mm}mm</td>
+                <td class="p-2 border-b font-mono">${lastTrial.s}s</td>
+            </tr>`;
+            table.innerHTML += row;
+
+            if (recordedTrials.length === 5) {
+                const totalM = recordedTrials.reduce((sum, item) => sum + item.m, 0);
+                const avgM = totalM / 5;
+                const calculatedT = Math.sqrt((2 * avgM) / gravity);
+
+                document.getElementById('calc-panel').classList.remove('hidden');
+                document.getElementById('avg-d-val').innerText = avgM.toFixed(3);
+                document.getElementById('avg-t-val').innerText = calculatedT.toFixed(3);
+            }
+        }
+
+        function resetTrialState() {
+            dropActive = false;
+            isFalling = false;
+            document.getElementById('start-btn').disabled = (recordedTrials.length >= 5);
+            document.getElementById('catch-btn').disabled = true;
+            document.getElementById('catch-btn').classList.replace('bg-red-600', 'bg-slate-400');
+        }
+
+        function clearExperiment() {
+            recordedTrials = [];
+            document.getElementById('live-table-body').innerHTML = '<tr id="empty-row"><td colspan="3" class="p-4 text-center text-slate-400 italic">No data yet. Perform trials to calculate average.</td></tr>';
+            document.getElementById('calc-panel').classList.add('hidden');
+            document.getElementById('start-btn').disabled = false;
+            rulerBody.style.top = '-1050px';
+        }
+    </script>
+</body>
+</html>
